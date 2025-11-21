@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Water Consumption Simulation</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+      /* cards indikator*/
+      .cards { display:flex; gap:18px; flex-wrap:wrap; margin:18px 0; }
+      .card {
+        background:#fbfdff; border-left:6px solid #2073c8; padding:16px; border-radius:10px;
+        min-width:200px; box-shadow:0 6px 18px rgba(0,0,0,0.05);
+      }
+      .card h3 { margin:0; font-size:12px; color:#666; font-weight:600;}
+      .card .value { font-size:22px; font-weight:800; margin-top:8px; color:#111;}
+      .explain { margin-top:8px; font-size:13px; color:#444; line-height:1.3;}
+      .small-muted { font-size:12px; color:#777; margin-top:6px;}
+      .controls { display:flex; gap:20px; flex-wrap:wrap; justify-content:center; margin-bottom:10px; }
+      .controls input[type="number"] { width:120px; padding:6px; border-radius:6px; border:1px solid #ddd;}
+      .controls button { padding:8px 12px; border-radius:8px; border:none; background:#2073c8; color:white; cursor:pointer;}
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>💧 Household Water Dynamic Simulation</h1>
+    <p class="subtitle">Pilih cara input: Upload CSV atau Input Manual.</p>
+
+    <div class="controls">
+      <!-- Upload form -->
+      <form action="/" method="POST" enctype="multipart/form-data" style="display:inline-block;">
+        <input type="file" name="file" accept=".csv">
+        <button type="submit" name="action" value="upload">Upload CSV & Run</button>
+      </form>
+
+      <!-- Manual run -->
+      <form action="/" method="POST" style="display:inline-block;">
+        <input type="hidden" name="action" value="manual">
+        <input type="number" step="0.1" name="bathroom" placeholder="Bathroom (L/day)">
+        <input type="number" step="0.1" name="kitchen" placeholder="Kitchen (L/day)">
+        <input type="number" step="0.1" name="laundry" placeholder="Laundry (L/day)">
+        <input type="number" step="0.1" name="garden" placeholder="Garden (L/day)">
+        <button type="submit">Run Manual</button>
+      </form>
+    </div>
+
+    <!-- Indicators -->
+    <h2>Hasil Simulasi</h2>
+    <div class="cards">
+      <div class="card">
+        <h3>Daily Baseline</h3>
+        <div class="value">{{ results.baseline_avg | default("—") }} L</div>
+        <div class="small-muted">Rata-rata konsumsi per hari (sebelum kebijakan)</div>
+        <div class="explain">Ini adalah rata-rata konsumsi aktual per hari dari variabel seperti bathroom, kitchen, laundry, garden, dll. Menjadi acuan dasar untuk mengukur efektivitas kebijakan.</div>
+      </div>
+
+      <div class="card">
+        <h3>Daily Skenario</h3>
+        <div class="value">{{ results.scenario_avg | default("—") }} L</div>
+        <div class="small-muted">Rata-rata konsumsi setelah kebijakan</div>
+        <div class="explain">Rata-rata konsumsi setelah penghematan (contoh: bathroom −10%, laundry −20%).</div>
+      </div>
+
+      <div class="card">
+        <h3>Penghematan / hari</h3>
+        <div class="value">{{ results.reduction_abs | default("—") }} L</div>
+        <div class="small-muted">Baseline − Skenario</div>
+        <div class="explain">Jumlah liter yang dihemat per hari.</div>
+      </div>
+
+      <div class="card">
+        <h3>Penghematan (%)</h3>
+        <div class="value">{{ results.reduction_pct | default("—") }} %</div>
+        <div class="small-muted">Persentase pengurangan dari baseline</div>
+        <div class="explain">Persentase ini membantu menilai efektivitas kebijakan terhadap konsumsi awal.</div>
+      </div>
+
+      <div class="card">
+        <h3>Estimasi Bulanan (skenario)</h3>
+        <div class="value">{{ results.scenario_monthly | default("—") }} L / 30 hari</div>
+        <div class="small-muted">Perkiraan konsumsi 30 hari pada skenario</div>
+      </div>
+
+      <div class="card">
+        <h3>Estimasi Tahunan (skenario)</h3>
+        <div class="value">{{ results.scenario_yearly | default("—") }} L / 365 hari</div>
+        <div class="small-muted">Perkiraan konsumsi 1 tahun pada skenario</div>
+      </div>
+    </div>
+
+    <div class="image-box">
+        <h2>📈 Simulation Result (60 Days)</h2>
+        <img src="static/Simulasi Dynamic System Berbasis Pola Nyata Dataset – 60 Hari.png">
+    </div>
+
+    {% if source_info %}
+    <div style="margin-top:16px; font-size:13px; color:#555;">
+      <strong>Source:</strong> {{ source_info }}
+    </div>
+    {% endif %}
+
+</div>
+</body>
+</html>
